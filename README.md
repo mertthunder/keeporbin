@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/banner.png" alt="KeepOrBin — Fast, keyboard-first file triage & cleanup" width="100%" />
-</p>
+<h1 align="center">KeepOrBin</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.8+" />
@@ -19,10 +17,6 @@
 **KeepOrBin** is a lightweight, keyboard-first file triage and folder cleanup tool. Instead of opening dozens of windows to check what is inside `Downloads`, `Desktop`, or old backup directories, KeepOrBin presents each file and folder one by one with rich, built-in previews so you can make instant decisions without touching your mouse.
 
 Every deletion is **safe by default** — files are moved to your operating system's **Recycle Bin / Trash**, never permanently erased.
-
-<p align="center">
-  <img src="assets/preview.png" alt="KeepOrBin UI Showcase" width="90%" />
-</p>
 
 ---
 
@@ -88,7 +82,7 @@ python app.py
 You can bundle KeepOrBin into a single `.exe` using PyInstaller:
 
 ```bash
-pyinstaller DosyaTemizleyici.spec
+pyinstaller KeepOrBin.spec
 ```
 
 The compiled executable will be generated in the `dist/` directory.
@@ -101,13 +95,8 @@ The compiled executable will be generated in the `dist/` directory.
 ├── app.py                  # Native desktop wrapper (pywebview)
 ├── server.py               # Local HTTP server, stdlib Office/archive/hex parsers & Trash API
 ├── index.html              # Single-file dark-mode frontend (HTML/CSS/JS)
-├── DosyaTemizleyici.spec   # PyInstaller build specification
-├── requirements.txt        # Optional desktop & packaging dependencies
-└── assets/
-    ├── logo.png            # Application icon
-    ├── icon.ico            # Windows executable icon
-    ├── banner.png          # README hero banner
-    └── preview.png         # UI showcase image
+├── KeepOrBin.spec          # PyInstaller build specification
+└── requirements.txt        # Optional desktop & packaging dependencies
 ```
 
 ---

@@ -10,6 +10,7 @@ env/
 # PyInstaller build artifacts
 build/
 dist/
+assets/
 
 # OS & Editor
 .DS_Store
