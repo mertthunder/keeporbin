@@ -1,0 +1,5 @@
+# Optional dependencies for native desktop mode & packaging.
+# Note: server.py runs with Python's standard library only (zero dependencies).
+pywebview>=5.0
+send2trash>=1.8
+pyinstaller>=6.0
