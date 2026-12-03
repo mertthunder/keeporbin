@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/server-zero%20dependencies-3d7a4f?style=flat-square" alt="Zero Dependencies Server" />
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-555555?style=flat-square" alt="Cross-platform" />
   <img src="https://img.shields.io/badge/license-MIT-c2453d?style=flat-square" alt="MIT License" />
+  <a href="https://buymeacoffee.com/mertthunder"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-mrt-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee - mrt" /></a>
 </p>
 
 <h3 align="center">Review cluttered folders one item at a time — press <kbd>Y</kbd> to send to Recycle Bin, <kbd>N</kbd> to keep.</h3>
@@ -116,6 +117,12 @@ The compiled executable will be generated in the `dist/` directory.
 - KeepOrBin binds exclusively to `127.0.0.1` (localhost).
 - All file read/preview/delete endpoints validate that the requested path resides strictly inside the user-selected root directory (`ROOT["path"]`).
 - Nothing is ever uploaded or sent over the network.
+
+---
+
+## Support
+
+If you find KeepOrBin useful, you can support [mrt](https://buymeacoffee.com/mertthunder) with a coffee! ☕
 
 ---
 

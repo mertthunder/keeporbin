@@ -62,6 +62,8 @@ header{display:flex;align-items:center;gap:14px}
 #bd{background:var(--del);border-color:var(--del);color:#fff}#bd:hover{background:#d0524a}
 #bk{background:var(--keep);border-color:var(--keep);color:#fff}#bk:hover{background:#468a5a}
 kbd{opacity:.7;margin-left:6px;font:inherit;font-size:12px}
+#coffee{position:fixed;right:14px;bottom:14px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--panel);border:1px solid var(--bd);color:var(--mut);text-decoration:none;font-size:16px;opacity:.65;transition:opacity .15s,border-color .15s,transform .15s;z-index:20}
+#coffee:hover{opacity:1;border-color:#ffdd00;transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -99,6 +101,8 @@ kbd{opacity:.7;margin-left:6px;font:inherit;font-size:12px}
   <section class="panel"><h1>Bitti</h1><p id="sum"></p>
   <button onclick="location.reload()">Yeni klasör</button></section>
 </main>
+
+<a id="coffee" href="https://buymeacoffee.com/mertthunder" target="_blank" rel="noopener noreferrer" title="Buy mrt a coffee">☕</a>
 
 <script>
 const $=id=>document.getElementById(id);
