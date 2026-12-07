@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dosya Temizleyici</title>
-<meta name="description" content="Klasördeki dosyaları tek tek önizle; Y ile çöp kutusuna gönder, N ile koru.">
+<title>KeepOrBin</title>
+<meta name="description" content="Review files one by one: press Y to move to Trash, N to keep.">
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--bd:#3a3a3c;--tx:#e6e6e6;--mut:#9a9a9a;--del:#c2453d;--keep:#3d7a4f;--sel:#37373d}
 *{box-sizing:border-box;margin:0}
@@ -64,19 +64,21 @@ header{display:flex;align-items:center;gap:14px}
 kbd{opacity:.7;margin-left:6px;font:inherit;font-size:12px}
 #coffee{position:fixed;right:14px;bottom:14px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--panel);border:1px solid var(--bd);color:var(--mut);text-decoration:none;font-size:16px;opacity:.65;transition:opacity .15s,border-color .15s,transform .15s;z-index:20}
 #coffee:hover{opacity:1;border-color:#ffdd00;transform:translateY(-1px)}
+#lang{position:fixed;left:14px;bottom:14px;padding:5px 10px;font-size:12px;font-weight:600;border-radius:4px;background:var(--panel);border:1px solid var(--bd);color:var(--mut);opacity:.75;transition:opacity .15s,color .15s;z-index:20}
+#lang:hover{opacity:1;color:var(--tx)}
 </style>
 </head>
 <body>
 <main id="start">
   <section class="panel">
-    <h1>Dosya Temizleyici</h1>
-    <p>Bir klasör seç. Öğeler sırayla gelir. Y ile çöp kutusuna gönder, N ile koru. Klasörler tek öğe olarak gelir.</p>
-    <button id="pick">Klasör seç</button>
-    <div class="opt">Klasörlerle ilgili:
+    <h1>KeepOrBin</h1>
+    <p id="s_desc"></p>
+    <button id="pick"></button>
+    <div class="opt"><span id="s_fopt"></span>
       <select id="fmode">
-        <option value="ask">Her klasörde sor</option>
-        <option value="tree">Hep ağaç olarak göster</option>
-        <option value="each">Hep içindekileri tek tek göster</option>
+        <option value="ask" id="o_ask"></option>
+        <option value="tree" id="o_tree"></option>
+        <option value="each" id="o_each"></option>
       </select>
     </div>
     <div id="err"></div>
@@ -91,21 +93,74 @@ kbd{opacity:.7;margin-left:6px;font:inherit;font-size:12px}
   <section id="stage"></section>
   <div><div id="name"></div><div id="info"></div></div>
   <div id="btns">
-    <button id="bb" title="Geri (←)">Geri</button>
-    <button id="bd">Sil <kbd>Y</kbd></button>
-    <button id="bk">Koru <kbd>N</kbd></button>
+    <button id="bb"></button>
+    <button id="bd"></button>
+    <button id="bk"></button>
   </div>
 </div>
 
 <main id="done" class="hidden">
-  <section class="panel"><h1>Bitti</h1><p id="sum"></p>
-  <button onclick="location.reload()">Yeni klasör</button></section>
+  <section class="panel"><h1 id="d_title"></h1><p id="sum"></p>
+  <button id="d_new" onclick="location.reload()"></button></section>
 </main>
 
+<button id="lang" title="Switch language"></button>
 <a id="coffee" href="https://buymeacoffee.com/mertthunder" target="_blank" rel="noopener noreferrer" title="Buy mrt a coffee">☕</a>
 
 <script>
 const $=id=>document.getElementById(id);
+const I18N={
+  en:{
+    desc:'Pick a folder. Items appear one by one. Press Y to move to Trash, N to keep. Folders appear as a single item.',
+    pick:'Select folder',fopt:'For folders:',
+    ask:'Ask for each folder',tree:'Always show as tree',each:'Always show items one by one',
+    back:'Back',backTitle:'Back (←)',del:'Trash',keep:'Keep',
+    done:'Done',newFolder:'New folder',emptyFolder:'This folder is empty.',
+    loading:'Loading…',noDocText:'No text in document',
+    arcTitle:n=>`Archive contents (${n} items)`,
+    pickPreview:'Select a file on the left to preview',empty:'(empty)',
+    folder:'Folder',folderInfo:(c,s,p)=>`Folder  ·  ${c} files  ·  ${s}  ·  ${p}`,
+    summary:(d,f,k)=>`${d} item(s) moved to Trash (${f}), ${k} item(s) kept.`,
+    stat:(idx,tot,d,k)=>`${idx} / ${tot}   trashed ${d}   kept ${k}`,
+    askPrompt:'This is a folder. Show its contents one by one, or inspect as a tree?',
+    askEach:'Show one by one',askTree:'Show as tree',
+    askRemember:"Don't ask again for next folders, do the same",
+    delErr:'Could not delete: ',locale:'en-US',toggle:'TR'
+  },
+  tr:{
+    desc:'Bir klasör seç. Öğeler sırayla gelir. Y ile çöp kutusuna gönder, N ile koru. Klasörler tek öğe olarak gelir.',
+    pick:'Klasör seç',fopt:'Klasörlerle ilgili:',
+    ask:'Her klasörde sor',tree:'Hep ağaç olarak göster',each:'Hep içindekileri tek tek göster',
+    back:'Geri',backTitle:'Geri (←)',del:'Sil',keep:'Koru',
+    done:'Bitti',newFolder:'Yeni klasör',emptyFolder:'Bu klasör boş.',
+    loading:'Okunuyor…',noDocText:'Belgede metin yok',
+    arcTitle:n=>`Arşiv içeriği (${n} öğe)`,
+    pickPreview:'Önizlemek için soldan bir dosya seç',empty:'(boş)',
+    folder:'Klasör',folderInfo:(c,s,p)=>`Klasör  ·  ${c} dosya  ·  ${s}  ·  ${p}`,
+    summary:(d,f,k)=>`${d} öğe çöp kutusuna taşındı (${f}), ${k} öğe korundu.`,
+    stat:(idx,tot,d,k)=>`${idx} / ${tot}   silinen ${d}   korunan ${k}`,
+    askPrompt:'Bu bir klasör. İçindekileri tek tek göstereyim mi, yoksa ağaç olarak mı bakmak istersin?',
+    askEach:'Tek tek göster',askTree:'Ağaç olarak göster',
+    askRemember:'Sonraki klasörlerde sorma, aynısını yap',
+    delErr:'Silinemedi: ',locale:'tr-TR',toggle:'EN'
+  }
+};
+let lang=localStorage.getItem('keeporbin_lang')||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en');
+const T=()=>I18N[lang]||I18N.en;
+function applyLang(){
+  const t=T();
+  document.documentElement.lang=lang;
+  $('s_desc').textContent=t.desc;$('pick').textContent=t.pick;$('s_fopt').textContent=t.fopt;
+  $('o_ask').textContent=t.ask;$('o_tree').textContent=t.tree;$('o_each').textContent=t.each;
+  $('bb').textContent=t.back;$('bb').title=t.backTitle;
+  $('bd').innerHTML=`${t.del} <kbd>Y</kbd>`;$('bk').innerHTML=`${t.keep} <kbd>N</kbd>`;
+  $('d_title').textContent=t.done;$('d_new').textContent=t.newFolder;
+  $('lang').textContent=t.toggle;
+  if(!$('done').classList.contains('hidden'))$('sum').innerHTML=t.summary(deleted,fmt(freed),kept);
+  else if(!$('app').classList.contains('hidden'))show();
+}
+$('lang').onclick=()=>{lang=lang==='en'?'tr':'en';localStorage.setItem('keeporbin_lang',lang);applyLang()};
+applyLang();
 let files=[],i=0,deleted=0,kept=0,freed=0,busy=false,seq=0,fmode='ask';
 const hist=[];
 const fmt=b=>{const u=['B','KB','MB','GB','TB'];let k=0;while(b>=1024&&k<4){b/=1024;k++}return b.toFixed(k?1:0)+' '+u[k]};
@@ -122,7 +177,7 @@ $('pick').onclick=async()=>{
   const r=await api('/api/scan',{path});
   if(r.error){$('err').textContent=r.error;return}
   files=r.files;fmode=$('fmode').value;
-  if(!files.length){$('err').textContent='Bu klasör boş.';return}
+  if(!files.length){$('err').textContent=T().emptyFolder;return}
   $('start').classList.add('hidden');$('app').classList.remove('hidden');
   show();
 };
@@ -148,17 +203,17 @@ async function renderPreview(f,el){
   else if(f.kind==='audio')el.innerHTML=`<audio src="${u}" controls autoplay></audio>`;
   else if(f.kind==='pdf')el.innerHTML=`<iframe src="${u}"></iframe>`;
   else if(f.kind==='office'){
-    el.innerHTML='<div class="other">Okunuyor…</div>';
+    el.innerHTML=`<div class="other">${T().loading}</div>`;
     const r=await q('/api/office',f.path);if(!ok())return;
-    if(r.error||!r.blocks.length)el.innerHTML=`<div class="other">${esc(r.error||'Belgede metin yok')}</div>`;
+    if(r.error||!r.blocks.length)el.innerHTML=`<div class="other">${esc(r.error||T().noDocText)}</div>`;
     else el.innerHTML='<div class="docv">'+r.blocks.map(b=>b.t==='h'?`<h3>${esc(b.x)}</h3>`:b.t==='p'?`<p>${esc(b.x)}</p>`:
       `<div class="tw"><table>${b.rows.map(r=>'<tr>'+r.map(c=>`<td>${esc(String(c))}</td>`).join('')+'</tr>').join('')}</table></div>`).join('')+'</div>';
   }
   else if(f.kind==='archive'){
-    el.innerHTML='<div class="other">Okunuyor…</div>';
+    el.innerHTML=`<div class="other">${T().loading}</div>`;
     const r=await q('/api/archive',f.path);if(!ok())return;
     el.innerHTML=r.error?`<div class="other">${esc(r.error)}</div>`:
-     `<div class="arc"><h3>Arşiv içeriği (${r.total} öğe)</h3>${r.items.map(x=>`<div><span>${esc(x.name)}</span><span>${fmt(x.size)}</span></div>`).join('')}</div>`;
+     `<div class="arc"><h3>${T().arcTitle(r.total)}</h3>${r.items.map(x=>`<div><span>${esc(x.name)}</span><span>${fmt(x.size)}</span></div>`).join('')}</div>`;
   }else{ // metin ve diğer her şey (metin ya da hex)
     const r=await q('/api/text',f.path);if(!ok())return;
     el.innerHTML=`<div class="txt">${esc(r.text||'')}</div>`}
@@ -166,14 +221,14 @@ async function renderPreview(f,el){
 
 // Klasör: WinRAR benzeri ağaç, sağda seçilen dosyanın önizlemesi
 async function renderTree(f,el){
-  el.innerHTML='<div class="split"><div class="tree" id="tr"></div><div class="pv" id="pv"><div class="other">Önizlemek için soldan bir dosya seç</div></div></div>';
+  el.innerHTML=`<div class="split"><div class="tree" id="tr"></div><div class="pv" id="pv"><div class="other">${T().pickPreview}</div></div></div>`;
   const tr=$('tr'),pv=$('pv');
   let selRow=null;
   async function fill(box,path){
-    box.innerHTML='<div class="row"><span class="n" style="color:var(--mut)">Okunuyor…</span></div>';
+    box.innerHTML=`<div class="row"><span class="n" style="color:var(--mut)">${T().loading}</span></div>`;
     const r=await q('/api/tree',path);
     box.innerHTML='';
-    if(!r.items.length){box.innerHTML='<div class="row"><span class="n" style="color:var(--mut)">(boş)</span></div>';}
+    if(!r.items.length){box.innerHTML=`<div class="row"><span class="n" style="color:var(--mut)">${T().empty}</span></div>`;}
     r.items.forEach(it=>{
       const wrap=document.createElement('div'),dir=it.kind==='folder';
       wrap.innerHTML=`<div class="row ${dir?'dir':''}"><span class="c">${dir?'▶':''}</span><span class="n">${esc(it.name)}</span><span class="s">${dir?'':fmt(it.size)}</span></div>`;
@@ -191,7 +246,7 @@ async function renderTree(f,el){
   }
   const r=await fill(tr,f.path);
   f.size=r.size;f.count=r.count;
-  if(files[i]===f)$('info').textContent=`Klasör  ·  ${r.count} dosya  ·  ${fmt(r.size)}  ·  ${f.path}`;
+  if(files[i]===f)$('info').textContent=T().folderInfo(r.count,fmt(r.size),f.path);
 }
 
 function expandFolder(f){
@@ -199,16 +254,17 @@ function expandFolder(f){
 }
 
 async function show(){
+  const t=T();
   if(i>=files.length){
     $('app').classList.add('hidden');$('done').classList.remove('hidden');
-    $('sum').innerHTML=`${deleted} öğe çöp kutusuna taşındı (${fmt(freed)}), ${kept} öğe korundu.`;
+    $('sum').innerHTML=t.summary(deleted,fmt(freed),kept);
     return;
   }
   const f=files[i],st=$('stage');
   $('prog').style.width=(i/files.length*100)+'%';
-  $('stat').textContent=`${i+1} / ${files.length}   silinen ${deleted}   korunan ${kept}`;
+  $('stat').textContent=t.stat(i+1,files.length,deleted,kept);
   $('name').textContent=f.name;
-  $('info').textContent=`${f.kind==='folder'?'Klasör':fmt(f.size)}  ·  ${new Date(f.mtime*1000).toLocaleString('tr-TR')}  ·  ${f.path}`;
+  $('info').textContent=`${f.kind==='folder'?t.folder:fmt(f.size)}  ·  ${new Date(f.mtime*1000).toLocaleString(t.locale)}  ·  ${f.path}`;
   st.innerHTML='';
   if(f.kind!=='folder')return renderPreview(f,st);
 
@@ -217,9 +273,9 @@ async function show(){
   if(f.view==='tree')return renderTree(f,st);
   // sor
   st.innerHTML=`<div class="ask"><h2>${esc(f.name)}</h2>
-    <p>Bu bir klasör. İçindekileri tek tek göstereyim mi, yoksa ağaç olarak mı bakmak istersin?</p>
-    <div class="b"><button id="aE">Tek tek göster <kbd>E</kbd></button><button id="aH">Ağaç olarak göster <kbd>H</kbd></button></div>
-    <label><input type="checkbox" id="aR"> Sonraki klasörlerde sorma, aynısını yap</label></div>`;
+    <p>${t.askPrompt}</p>
+    <div class="b"><button id="aE">${t.askEach} <kbd>E</kbd></button><button id="aH">${t.askTree} <kbd>H</kbd></button></div>
+    <label><input type="checkbox" id="aR"> ${t.askRemember}</label></div>`;
   $('aE').onclick=()=>choose('each');$('aH').onclick=()=>choose('tree');
 }
 async function choose(m){
@@ -235,7 +291,7 @@ async function del(){
   let r=await api('/api/delete',{path:f.path});
   if(r.error){await wait(600);r=await api('/api/delete',{path:f.path});}  // bir kez daha dene
   busy=false;
-  if(r.error){alert('Silinemedi: '+r.error);show();return}
+  if(r.error){alert(T().delErr+r.error);show();return}
   deleted++;freed+=f.size;hist.push('d');i++;show();
 }
 async function keep(){if(busy)return;busy=true;await releaseMedia();busy=false;kept++;hist.push('k');i++;show()}

@@ -12,7 +12,7 @@ def main():
     port = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-    window = webview.create_window("🧹 Dosya Temizleyici", f"http://127.0.0.1:{port}",
+    window = webview.create_window("KeepOrBin", f"http://127.0.0.1:{port}",
                                    width=1200, height=800, min_size=(800, 600),
                                    background_color="#0b0b14")
 
